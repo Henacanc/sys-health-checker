@@ -1,66 +1,68 @@
-#sys-health-checker.sh
+# sys-health-checker
 
-A **system health checker script** for Linux
-Has features like failed service recovery, network checks, memory usage, package updates, and more.
+A system health checker script for Linux. Reports CPU, RAM, disk, network, services, firewall status, and more — with optional rootkit scanning and auto-restart of failed services.
 
->  Built by **Henacanc**, 2025
+## Features
 
----
-
-##  Features
-
--  Basic system summary via **Neofetch**
--  CPU & RAM load stats
--  Swap and disk usage
--  Network interfaces & internet connectivity check
--  Active service checker (configurable)
--  Failed services detector + optional auto-restart prompt
--  Package update checker (APT & DNF support)
--  Firewall status check (UFW or firewalld)
--  Logged-in users
--  Top memory-hogging processes
--  Rootkit scan using `chkrootkit` (if installed)
-
----
+- System summary via `neofetch`
+- CPU usage and RAM load
+- Swap and disk usage
+- Network interfaces and internet connectivity check
+- Active service status (configurable service list)
+- Failed service detection with optional auto-restart
+- Package update count (`apt` and `dnf` support)
+- Firewall status (`ufw` or `firewalld`)
+- Logged-in users
+- Top 5 memory-hungry processes
+- Rootkit scan via `chkrootkit` (if installed)
 
 ## Requirements
 
-| Tool         | Purpose                      | Install with                     |
-|--------------|------------------------------|----------------------------------|
-| `neofetch`   | System summary               | `sudo apt install neofetch`      |
-| `chkrootkit` | Rootkit scanner (optional)   | `sudo apt install chkrootkit`    |
+| Tool | Purpose | Install |
+|---|---|---|
+| `neofetch` | System summary | `sudo apt install neofetch` |
+| `chkrootkit` | Rootkit scanner *(optional)* | `sudo apt install chkrootkit` |
 
-Other commands used (and usually pre-installed): `top`, `free`, `ps`, `df`, `ss`, `who`, `uptime`, `awk`, `sed`, `systemctl`, `ip`, `ping`, etc.
+Standard tools (`systemctl`, `ip`, `ping`, `free`, `df`, `ps`, `top`, `who`) are pre-installed on most Linux systems.
 
----
-
-##Installation
+## Installation
 
 ```bash
 git clone https://github.com/Henacanc/sys-health-checker.git
 cd sys-health-checker
 chmod +x sys-health-checker.sh
-
 ```
-##USAGE
+
+## Usage
 
 ```bash
 ./sys-health-checker.sh
 ```
 
-## CONFIGURATION
+## Configuration
 
-You can edit the SERVICES array inside the script to specify which services are critical on your system:
+Edit the `SERVICES` array at the top of the script to define which services are critical on your system:
+
+```bash
 SERVICES=(ssh apache2 nginx mysql)
+```
 
-Security Note
-The script reads system info and can restart services using sudo systemctl.
+The script will check whether each listed service is active and prompt you to restart any that have failed.
 
-Want it to run automatically?
-Add it to a cron job:
+## Scheduled Runs
+
+To run the health check automatically every day and log the output:
 
 ```bash
 crontab -e
-@daily /path/to/sys-health-checker.sh >> /var/log/sys-health.log
+# Add:
+@daily /path/to/sys-health-checker.sh >> /var/log/sys-health.log 2>&1
 ```
 
+## Security Note
+
+The script reads system information and can restart failed services using `sudo systemctl`. Run with appropriate privileges.
+
+## Author
+
+[Henacanc](https://github.com/Henacanc)

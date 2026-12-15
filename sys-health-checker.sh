@@ -52,32 +52,21 @@ check_services() {
   done
 }
 
-check_failed_services() {
-  echo "[+] Failed systemd services:"
-  failed=$(systemctl --failed --no-legend)
-  if [ -n "$failed" ]; then
-    echo "$failed"
-  else
-    echo "  [✔] No failed services"
-  fi
-}
-
 handle_failed_services() {
-  echo "[+] Handling Failed Services:"
-  failed_services=$(systemctl --failed --no-legend | awk '{print $1}')
-  
-  if [ -z "$failed_services" ]; then
-    echo "  [✔] No failed services to handle."
+  echo "[+] Failed systemd services:"
+  mapfile -t failed_services < <(systemctl --failed --no-legend | awk '{print $1}')
+
+  if [ ${#failed_services[@]} -eq 0 ]; then
+    echo "  [✔] No failed services"
     return
   fi
 
-  echo "  Detected failed services:"
-  echo "$failed_services" | sed 's/^/  - /'
+  printf '  - %s\n' "${failed_services[@]}"
 
   echo
   read -p "  ↪ Would you like to attempt to restart them? [y/N]: " choice
   if [[ "$choice" =~ ^[Yy]$ ]]; then
-    for service in $failed_services; do
+    for service in "${failed_services[@]}"; do
       echo "  ↻ Restarting $service..."
       sudo systemctl restart "$service"
       sleep 0.5
@@ -96,7 +85,7 @@ handle_failed_services() {
 check_cpu_ram() {
   echo "[+] CPU and RAM load:"
   cpu_busy=$(top -bn1 | grep "Cpu(s)" | awk '{print 100 - $8"%"}')
-  echo "  CPU: $cpu_busy is busy"
+  echo "  CPU usage: $cpu_busy"
   echo "  RAM: $(free -h | awk '/Mem:/ {print $3" / "$2}')"
 }
 
@@ -164,8 +153,6 @@ main() {
   check_internet
   echo
   check_services
-  echo
-  check_failed_services
   echo
   handle_failed_services
   echo
