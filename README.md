@@ -3,7 +3,7 @@
 A **system health checker script** for Linux
 Has features like failed service recovery, network checks, memory usage, package updates, and more.
 
->  Built by **CastielJ**, 2025
+>  Built by **Henacanc**, 2025
 
 ---
 
@@ -37,7 +37,7 @@ Other commands used (and usually pre-installed): `top`, `free`, `ps`, `df`, `ss`
 ##Installation
 
 ```bash
-git clone https://github.com/CastielJ/sys-health-checker.git
+git clone https://github.com/Henacanc/sys-health-checker.git
 cd sys-health-checker
 chmod +x sys-health-checker.sh
 
